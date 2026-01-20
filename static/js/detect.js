@@ -2,6 +2,43 @@
 
 let stream = null;
 
+// Auto-stop webcam saat beralih halaman atau meninggalkan halaman
+window.addEventListener('beforeunload', function() {
+    if (stream) {
+        stopWebcam();
+    }
+});
+
+window.addEventListener('pagehide', function() {
+    if (stream) {
+        stopWebcam();
+    }
+});
+
+// Deteksi saat halaman tidak terlihat (tab switching atau minimize)
+document.addEventListener('visibilitychange', function() {
+    if (document.hidden && stream) {
+        stopWebcam();
+    }
+});
+
+// Intercept navigasi link untuk stop webcam sebelum pindah halaman
+document.addEventListener('DOMContentLoaded', function() {
+    // Get all navigation links
+    const navLinks = document.querySelectorAll('a:not([onclick])');
+    navLinks.forEach(link => {
+        // Skip hash links and external links
+        if (link.href && !link.href.includes('#') && link.href.includes(window.location.origin)) {
+            link.addEventListener('click', function(e) {
+                if (stream) {
+                    // Stop webcam before navigation
+                    stopWebcam();
+                }
+            });
+        }
+    });
+});
+
 // Tab switching
 function switchTab(tab) {
     // Hide all tabs
